@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="./docs/assets/banner.svg" alt="Meridian — Instrument-Panel Weather App" width="100%" />
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/hero-still.webp"><img src="docs/art/hero.webp" width="100%" alt="Meridian: brass letters on a cockpit dashboard above five working dials, temperature, pressure, wind, humidity and UV, while the sky outside turns from day to sunset to a starry night"></picture>
 
-<a href="https://github.com/RajdipDhar2007/Meridian">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=720&lines=A+sky+that+actually+feels+the+weather+%E2%98%80%EF%B8%8F;Live+GPS+%E2%80%A2+Animated+dials+%E2%80%A2+Real+moon+phases+%F0%9F%8C%99;Zero+API+keys.+Zero+backend.+Pure+vibes.+%E2%9A%A1;Built+with+%E2%9D%A4%EF%B8%8F+by+RAJDIP+DHAR" alt="Typing animation" />
-</a>
+### A sky that actually feels the weather.
 
-<br/>
+Live GPS &nbsp;·&nbsp; Animated dials &nbsp;·&nbsp; Real moon phases &nbsp;·&nbsp; Zero API keys, zero backend
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge)](./LICENSE)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -15,12 +13,10 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11-FF0055?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
 
-
 </div>
 
-<img src="./docs/assets/divider.svg" width="100%" alt="" />
-
-## 🌌 What is Meridian?
+<a name="-what-is-meridian"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-what-still.webp"><img src="docs/art/title-what.webp" width="100%" alt="The sky, live: What is Meridian"></picture>
 
 > **Most weather apps show you numbers. Meridian shows you the *sky*.**
 
@@ -28,7 +24,10 @@ Meridian is a production-quality weather web app styled like a pilot's instrumen
 
 It runs entirely on free, keyless APIs ([Open-Meteo](https://open-meteo.com/) + [OpenStreetMap](https://www.openstreetmap.org/)) — **no API keys, no backend, no sign-up.** Clone it, run it, done.
 
-## 📸 See It In Action
+<a name="-see-it-in-action"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-flight-still.webp"><img src="docs/art/title-flight.webp" width="100%" alt="In flight: See It In Action"></picture>
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/show-still.webp"><img src="docs/art/show.webp" width="100%" alt="A tablet and a phone on the cockpit dashboard play real Meridian screens as the sky changes behind them"></picture>
 
 <div align="center">
 
@@ -57,8 +56,6 @@ It runs entirely on free, keyless APIs ([Open-Meteo](https://open-meteo.com/) + 
 
 </div>
 
-<img src="./docs/assets/divider.svg" width="100%" alt="" />
-
 ## 📑 Table of Contents
 
 - [📸 See It In Action](#-see-it-in-action)
@@ -73,7 +70,8 @@ It runs entirely on free, keyless APIs ([Open-Meteo](https://open-meteo.com/) + 
 - [⭐ Show Some Love](#-show-some-love)
 - [📜 License](#-license)
 
-## ✨ Features
+<a name="-features"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-features-still.webp"><img src="docs/art/title-features.webp" width="100%" alt="Features"></picture>
 
 | | |
 |---|---|
@@ -87,7 +85,8 @@ It runs entirely on free, keyless APIs ([Open-Meteo](https://open-meteo.com/) + 
 | 🕐 **Local time** | Live clock for the selected place, plus a persistent home-location clock and "locate me" button |
 | ♿ **Accessible** | Responsive glassmorphic UI for mobile, tablet and desktop, with `prefers-reduced-motion` support throughout |
 
-## 🎛️ The Instrument Panel
+<a name="️-the-instrument-panel"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-panel-still.webp"><img src="docs/art/title-panel.webp" width="100%" alt="Instruments: The Instrument Panel"></picture>
 
 | Instrument | What it tells you |
 | --- | --- |
@@ -100,7 +99,8 @@ It runs entirely on free, keyless APIs ([Open-Meteo](https://open-meteo.com/) + 
 | 💧 Humidity Fill | A liquid fill that rises with humidity |
 | 🌫️ AQI Indicator | Air quality with PM2.5 / PM10 |
 
-## 🚀 Getting Started
+<a name="-getting-started"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-start-still.webp"><img src="docs/art/title-start.webp" width="100%" alt="Take off: Getting Started"></picture>
 
 ### Prerequisites
 
@@ -127,7 +127,8 @@ Open [http://localhost:5173](http://localhost:5173) in your browser and let the 
 
 No API keys or environment variables are required — Open-Meteo's forecast, air-quality, and geocoding endpoints, plus OpenStreetMap tiles, are all free and unauthenticated.
 
-## 🧰 Available Scripts
+<a name="-available-scripts"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-scripts-still.webp"><img src="docs/art/title-scripts.webp" width="100%" alt="Scripts: Available Scripts"></picture>
 
 | Command           | Description                                              |
 | ----------------- | -------------------------------------------------------- |
@@ -136,7 +137,8 @@ No API keys or environment variables are required — Open-Meteo's forecast, air
 | `npm run preview` | Serves the production build locally for a final check    |
 | `npm run lint`    | Runs ESLint across the project                           |
 
-## 🗂️ Folder Structure
+<a name="️-folder-structure"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-map-still.webp"><img src="docs/art/title-map.webp" width="100%" alt="Structure: Folder Structure"></picture>
 
 ```text
 src/
@@ -154,7 +156,8 @@ src/
 └── utils/               # astronomy, theme resolver, time, formatting
 ```
 
-## 🧠 Design & Architecture Notes
+<a name="-design--architecture-notes"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-notes-still.webp"><img src="docs/art/title-notes.webp" width="100%" alt="Flight notes: Design & Architecture Notes"></picture>
 
 <details>
 <summary><b>🕰️ Everything reads in the selected location's own local time</b></summary>
@@ -204,7 +207,8 @@ Leaflet's `center` prop only applies on first mount, so `LocationMap` includes a
 Recently viewed locations are saved to `localStorage` and surfaced in the search dropdown.
 </details>
 
-## 🛠️ Tech Stack
+<a name="️-tech-stack"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-stack-still.webp"><img src="docs/art/title-stack.webp" width="100%" alt="Tech stack"></picture>
 
 <div align="center">
 
@@ -227,7 +231,8 @@ Recently viewed locations are saved to `localStorage` and surfaced in the search
 - **Icons:** Lucide React
 - **Data:** [Open-Meteo](https://open-meteo.com/) (forecast, air quality, geocoding) + [OpenStreetMap](https://www.openstreetmap.org/) (tiles)
 
-## 🤝 Contributing
+<a name="-contributing"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Join the crew: Contributing"></picture>
 
 Contributions, issues, and feature requests are welcome!
 
@@ -242,8 +247,6 @@ Please run `npm run lint` and `npm run build` before submitting a PR.
 ## ⭐ Show Some Love
 
 <div align="center">
-
-<img src="./docs/assets/divider.svg" width="100%" alt="" />
 
 ### If Meridian made you say *"ooh, pretty"* even once…
 
@@ -269,20 +272,18 @@ It costs nothing, takes one second, and genuinely motivates me to keep building 
 
 Distributed under the MIT License. See [`LICENSE`](./LICENSE) for details.
 
-<img src="./docs/assets/divider.svg" width="100%" alt="" />
-
 <div align="center">
 
-<img src="./docs/assets/footer.svg" alt="Made with love by RAJDIP DHAR — A RAJDIP DHAR Project" width="100%" />
+<a href="https://github.com/RajdipDhar2007/Meridian/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Steer by a star: brass letters, a gold star and a compass on the dashboard"></picture></a>
 
-<a href="https://github.com/RajdipDhar2007">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=3500&pause=1200&color=FBBF24&center=true&vCenter=true&width=620&lines=Thanks+for+stopping+by+%E2%9C%A8;If+it+made+you+smile%2C+a+%E2%AD%90+would+make+my+day;See+you+under+the+next+sky+%E2%98%81%EF%B8%8F%F0%9F%8C%99%E2%98%80%EF%B8%8F" alt="Thanks for stopping by" />
-</a>
+**See you under the next sky.**
 
 [![Built by](https://img.shields.io/badge/Built_by-RAJDIP_DHAR-f472b6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/RajdipDhar2007)
 [![Made with](https://img.shields.io/badge/Made_with-❤️_React_+_TypeScript-38bdf8?style=for-the-badge)](https://react.dev/)
 [![Powered by](https://img.shields.io/badge/Powered_by-Open--Meteo-fbbf24?style=for-the-badge)](https://open-meteo.com/)
 [![Email](https://img.shields.io/badge/Say_hi-rajdipdharcode@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:rajdipdharcode@gmail.com)
+
+<sub>The films on this page are 3D scenes built and path traced in Blender for this README. The screens in them play the app's real screenshots. Models and textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</sub>
 
 <sub>© 2026 RAJDIP DHAR · A RAJDIP DHAR Project · MIT Licensed</sub>
 
