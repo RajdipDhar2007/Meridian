@@ -1,131 +1,57 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { ErrorBoundary } from '@/components/Layout/ErrorBoundary';
-import { LoadingScreen, LocationPrompt } from '@/components/Layout/LoadingScreen';
-import { HomeClock } from '@/components/Layout/HomeClock';
-import { AppLogo } from '@/components/Layout/AppLogo';
-import { DynamicBackground } from '@/components/Background/DynamicBackground';
-import { CurrentWeatherHero } from '@/components/CurrentWeather/CurrentWeatherHero';
-import { HourlyForecast } from '@/components/Forecast/HourlyForecast';
-import { WeeklyForecast } from '@/components/Forecast/WeeklyForecast';
-import { WindCompass } from '@/components/Instruments/WindCompass';
-import { UVMeter } from '@/components/Instruments/UVMeter';
-import { PressureGauge } from '@/components/Instruments/PressureGauge';
-import { HumidityFill } from '@/components/Instruments/HumidityFill';
-import { AQIIndicator } from '@/components/Instruments/AQIIndicator';
-import { SunArc } from '@/components/Instruments/SunArc';
-import { MoonArc } from '@/components/Instruments/MoonArc';
-import { SearchBar } from '@/components/Search/SearchBar';
-import { LocationMap } from '@/components/Map/LocationMap';
-import { useGeolocation } from '@/hooks/useGeolocation';
-import { useWeather } from '@/hooks/useWeather';
-import { conditionGroup } from '@/utils/weatherCode';
-import { resolveTheme, resolveTimeOfDay } from '@/utils/theme';
-import { nowAtTimezone, parseLocalAsUTC } from '@/utils/time';
-
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Stage } from './gl/stage';
+import { canRender } from './gl/can';
+import { useStore, type Tab } from './store';
+import { level, useProgress } from './game/progress';
+import { ambience, hush, play, setSound, thunder } from './game/sound';
+import { forecast } from './data/gfs';
+import { cities, nearest, nowAt, type City } from './data/weather';
+import { climbed, fly, goTime, leave, live, taps } from './live';
+import { layer } from './gl/layers';
+import { overhead, sun } from './sky/astro';
+import { EV, marks, overlay, pinOf, reading } from './ui/overlay';
+import { Btn, Icon, save, usePhone } from './ui/bits';
+import { EarthPanel } from './ui/Earth';
+import { DialCard, Lift, PlacePanel } from './ui/Place';
+import { TimeBar } from './ui/TimeBar';
+import { Learn } from './ui/Learn';
+import { Play, type Game } from './ui/Play';
+import { Passport, Ring, Settings, Toasts } from './ui/Me';
+import { Flat } from './ui/Flat';
+const TABS: [Tab, string, string][] = [['earth', 'Earth', 'earth'], ['learn', 'Learn', 'learn'], ['play', 'Play', 'game']];
+const route = () => { const h = location.hash, a = h.match(/^#at\/(-?[\d.]+),(-?[\d.]+)/), m = h.match(/^#(learn|play)\b(?:\/([\w-]+))?/); return a && Math.abs(+a[1]) <= 90 ? { tab: 'earth' as Tab, at: [+a[1], +a[2]] as [number, number], id: null } : m ? { tab: m[1] as Tab, at: null, id: m[2] ?? null } : null; }, first = route();
 export default function App() {
-  const geo = useGeolocation();
-  const { bundle, loading, error, loadLocation, loadFallback, refresh, recents } = useWeather();
-  const [stage, setStage] = useState<'prompt' | 'resolving' | 'ready'>('prompt');
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-    if (geo.status === 'granted' && geo.coords) {
-      setStage('resolving');
-      import('@/services/geocoding').then(({ reverseGeocode }) =>
-        reverseGeocode(geo.coords!.latitude, geo.coords!.longitude).then((loc) => {
-          void loadLocation(loc, false);
-          setStage('ready');
-        }),
-      );
-    } else if (geo.status === 'denied' || geo.status === 'error' || geo.status === 'unsupported') {
-      setStage((s) => (s === 'ready' ? s : 'prompt'));
-    }
-  }, [geo.status, geo.coords, loadLocation]);
-
-  const [minuteTick, setMinuteTick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setMinuteTick((n) => n + 1), 60 * 1000);
-    return () => clearInterval(id);
-  }, []);
-  const now = useMemo(() => nowAtTimezone(bundle?.location.timezone), [bundle, minuteTick]);
-
-  const theme = useMemo(() => {
-    if (!bundle) return resolveTheme('clear', 'afternoon');
-    const group = conditionGroup(bundle.current.weatherCode);
-    const timeOfDay = resolveTimeOfDay({
-      now,
-      sunrise: parseLocalAsUTC(bundle.daily[0].sunrise),
-      sunset: parseLocalAsUTC(bundle.daily[0].sunset),
-    });
-    return resolveTheme(group, timeOfDay);
-  }, [bundle, now]);
-
-  async function handleRefresh() {
-    setRefreshing(true);
-    await refresh();
-    setRefreshing(false);
-  }
-
-  const showPrompt = stage === 'prompt' && !bundle;
-  const showLoading = (stage === 'resolving' || loading) && !bundle;
-
-  return (
-    <ErrorBoundary>
-      <DynamicBackground theme={theme} />
-      <AppLogo />
-      <HomeClock onLocate={geo.request} locating={geo.status === 'locating'} />
-
-      {showPrompt && (
-        <LocationPrompt
-          denied={geo.status === 'denied' || geo.status === 'unsupported'}
-          onAllow={geo.request}
-          onManual={() => {
-            setStage('ready');
-            loadFallback();
-          }}
-        />
-      )}
-
-      {!showPrompt && showLoading && <LoadingScreen label="Reading the sky…" />}
-
-      {!showPrompt && !showLoading && bundle && (
-        <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-5 px-4 pb-16 pt-16 sm:px-6 sm:pt-6">
-          <SearchBar recents={recents} onSelect={(loc) => void loadLocation(loc)} />
-
-          {error && (
-            <div className="glass-panel flex items-center gap-2 rounded-2xl px-4 py-3 text-sm text-cloud/80">
-              <AlertTriangle className="h-4 w-4 text-brass" aria-hidden />
-              {error}
-            </div>
-          )}
-
-          <CurrentWeatherHero bundle={bundle} onRefresh={handleRefresh} refreshing={refreshing} />
-
-          <HourlyForecast hours={bundle.hourly} />
-
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <WindCompass speed={bundle.current.windSpeed} gusts={bundle.current.windGusts} direction={bundle.current.windDirection} />
-            <UVMeter uv={bundle.current.uvIndex} />
-            <PressureGauge pressure={bundle.current.pressure} />
-            <HumidityFill humidity={bundle.current.humidity} dewPoint={bundle.current.dewPoint} />
-            <AQIIndicator air={bundle.airQuality} />
-            {bundle.current.isDay ? (
-              <SunArc sunrise={bundle.daily[0].sunrise} sunset={bundle.daily[0].sunset} now={now} />
-            ) : (
-              <MoonArc now={now} daily={bundle.daily} />
-            )}
-          </section>
-
-          <WeeklyForecast days={bundle.daily} />
-
-          <LocationMap location={bundle.location} onLocationChange={(loc) => void loadLocation(loc)} />
-
-          <footer className="pt-4 text-center font-mono text-[11px] text-cloud/40">
-          A <span className="font-bold text-[#d4af37] drop-shadow-[0_0_6px_rgba(212,175,55,0.75)]">RAJDIP DHAR</span> PROJECT
-          </footer>
-        </main>
-      )}
-    </ErrorBoundary>
-  );
+  const box = useRef<HTMLDivElement>(null), ink = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLElement>(null), [stage, setStage] = useState<Stage | null>(null), [fail, setFail] = useState(''), [ready, setReady] = useState(false), [fcBad, setFcBad] = useState(false), [dlg, setDlg] = useState<'me' | 'set' | null>(null), [tall, setTall] = useState(true), [lesson, setLesson] = useState(first?.tab === 'learn' ? first.id : null), [game, setGame] = useState<Game | null>(first?.tab === 'play' ? first.id as Game : null), [dial, setDial] = useState<string | null>(null), [hov, setHov] = useState<{ x: number; y: number; t: string } | null>(null), [gen, setGen] = useState(0), [snap, setSnap] = useState(false);
+  const { tab, bundle: b, layer: ly, settings: set, time, live: now, loading, error } = useStore(), phone = usePhone(), xp = useProgress((p) => p.d.xp), lv = level(xp), secret = tab === 'play' && !!b;
+  const getFc = useCallback(() => { void forecast().then((f) => { live.fc = f; setFcBad(false); setGen((g) => g + 1); live.stage?.setForecast(f); void f.need('a', Date.now()).catch(() => undefined); }).catch(() => setFcBad(true)); }, []);
+  useEffect(() => { if (first) useStore.getState().set({ tab: first.tab }); setSound(useStore.getState().settings.sound); getFc(); const h = useStore.getState().home; void h; }, [getFc]);
+  useEffect(() => { let dead = false, st: Stage | null = null; setReady(false); if (!canRender()) { setFail('This browser cannot draw 3D (WebGL 2 is off or missing). Here is a flat map instead. The weather, lessons and games still work.'); setReady(true); return; }
+    void Promise.all([import('./gl/stage'), document.fonts.load('700 40px "Archivo Variable"').catch(() => null)]).then(([m]) => { if (dead || !box.current) return; try { st = new m.Stage(box.current, set.quality); } catch { setFail('The 3D view could not start on this device. Here is a flat map instead. The weather, lessons and games still work.'); setReady(true); return; } live.stage = st; st.setTime(useStore.getState().time); if (live.fc) st.setForecast(live.fc); let last = 0; st.onAlt = (a) => { if (Math.abs(a - last) > 4) { last = a; useStore.getState().set({ alt: a }); } }; st.onDial = (d) => { setDial(d); useProgress.getState().track('dial'); play('tap'); }; const [, sunLon] = overhead(sun(Date.now()), Date.now()), B = useStore.getState().bundle, h = useStore.getState().home; st.look(h?.lat ?? 18, h?.lon ?? sunLon + 38, 3.5, true); st.spin = !h; if (B) st.board(B, useStore.getState().time); (window as unknown as { meridian: unknown }).meridian = { stage: st, store: useStore, progress: useProgress, live, taps, fly, leave, goTime }; setStage(st); void st.globe.ready.catch(() => undefined).then(() => setTimeout(() => setReady(true), 250)); });
+    return () => { dead = true; st?.dispose(); live.stage = null; setStage(null); }; }, [set.quality]); // eslint-disable-line
+  const cityList = useRef<City[]>([]); useEffect(() => { void cities().then((c) => { cityList.current.push(...c); }).catch(() => undefined); }, []);
+  useEffect(() => { if (!stage || !ink.current) return; return overlay(ink.current, stage, cityList.current); }, [stage]);
+  useEffect(() => { stage?.globe.setLayer(ly); if (stage) stage.globe.set(useStore.getState().time); }, [stage, ly, gen]); useEffect(() => { stage?.globe.showBorders(set.borders); }, [stage, set.borders]); useEffect(() => { if (stage?.air) stage.air.stars.figures.visible = set.figures; }, [stage, set.figures, b]);
+  useEffect(() => { if (tab === 'earth' && !b) { const s = useStore.getState(); marks.list = s.home ? [pinOf(s.home)] : []; marks.path = []; } }, [tab, b]);
+  useEffect(() => { if (!now) return; const t = setInterval(() => { if (!document.hidden) goTime(Date.now(), true); }, 20000); return () => clearInterval(t); }, [now]);
+  useEffect(() => { if (!stage) return; stage.onTap = (la, lo, x, y) => { if (taps.fn?.(la, lo)) return; if (useStore.getState().tab !== 'earth') return; const r = stage.r.domElement.getBoundingClientRect(); if (useStore.getState().settings.events) for (const e of marks.events) { const q = stage.screen(e.lat, e.lon); if (q && Math.hypot(q.x + r.left - x, q.y + r.top - y) < 15) { setHov({ x, y, t: `${e.name}${e.note ? `. ${e.note}` : ''} (${EV[e.kind][0].toLowerCase()})` }); return; } } let p = { name: '', lat: +la.toFixed(3), lon: +lo.toFixed(3) } as Parameters<typeof fly>[0]; const c = nearest(cityList.current, la, lo), q = c && stage.screen(c.c.lat, c.c.lon); if (c && q && Math.hypot(q.x + r.left - x, q.y + r.top - y) < 16) p = c.c; setHov(null); useProgress.getState().mark((d) => ({ ...d, seen: true })); void fly(p); };
+    stage.onHover = (h) => { if (!h || useStore.getState().tab === 'play') { setHov(null); return; } const v = reading(h.lat, h.lon); setHov(v ? { x: h.x, y: h.y, t: v } : null); }; }, [stage]);
+  useEffect(() => { if (!stage?.air) return; stage.air.onThunder = thunder; }, [stage, b]);
+  useEffect(() => { if (!b || !stage) { hush(); return; } const t = setInterval(() => { const s = useStore.getState(), n = nowAt(b, s.time); climbed(s.alt); if (s.alt > 5000) { const P = useProgress.getState(); if (!up.current) { up.current = true; P.track('climb'); } } ambience(n.wind, s.alt < 3000 ? n.rain : 0, !!stage.basket?.burn); }, 700); const up = { current: false }; return () => { clearInterval(t); hush(); }; }, [b, stage]);
+  useEffect(() => { setDial(null); }, [b]);
+  useEffect(() => { if (!stage || !panel.current) return; const f = () => { const r = panel.current!.getBoundingClientRect(); stage.setInset(phone ? { b: innerHeight - r.top, t: 56 } : { l: r.right, t: 60, b: 76 }); }; f(); const o = new ResizeObserver(f); o.observe(panel.current); addEventListener('resize', f); const el = panel.current; el.addEventListener('transitionend', f); return () => { o.disconnect(); removeEventListener('resize', f); el.removeEventListener('transitionend', f); }; }, [stage, phone]);
+  const go = useCallback((t: Tab) => { setLesson(null); setGame(null); if (useStore.getState().bundle || useStore.getState().loading) void leave(); useStore.getState().set({ tab: t, error: '' }); setTall(true); panel.current?.querySelector('.scroll')?.scrollTo(0, 0); }, []);
+  useEffect(() => { const id = tab === 'learn' ? lesson : tab === 'play' ? game : null, h = tab === 'earth' ? (b ? `#at/${b.place.lat.toFixed(3)},${b.place.lon.toFixed(3)}` : '') : `#${tab}${id ? `/${id}` : ''}`; if (location.hash !== h && !(first?.at && !b && !gone.current)) history.replaceState(null, '', h || location.pathname + location.search); }, [tab, lesson, game, b]);
+  const gone = useRef(false); useEffect(() => { if (!ready || gone.current || !first?.at) return; gone.current = true; void fly({ name: '', lat: first.at[0], lon: first.at[1] }); }, [ready]);
+  useEffect(() => { const f = () => { const r = route(); if (!r) return; if (r.at) void fly({ name: '', lat: r.at[0], lon: r.at[1] }); useStore.getState().set({ tab: r.tab }); setLesson(r.tab === 'learn' ? r.id : null); setGame(r.tab === 'play' ? r.id as Game : null); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (document.querySelector('.dialog')) return; if (e.altKey && '123'.includes(e.key)) { e.preventDefault(); return go(TABS[+e.key - 1][0]); } const el = e.target as HTMLElement; if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const S = useStore.getState(), m: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }; if (m[e.key] && !el.closest('[role=radiogroup],[role=tablist]')) { e.preventDefault(); stage?.nudge(...m[e.key]); } else if ('+='.includes(e.key)) stage?.zoom(0.85); else if ('-_'.includes(e.key)) stage?.zoom(1.18); else if (e.key === 'Home') stage?.home(); else if ((e.key === 'PageUp' || e.key === 'PageDown') && S.bundle) { e.preventDefault(); stage?.setAlt((stage.altGoal * 1000) + (e.key === 'PageUp' ? 400 : -400)); } else if (e.key === ' ' && el.tagName !== 'BUTTON' && el.tagName !== 'SUMMARY') { e.preventDefault(); S.set({ playing: !S.playing, live: false }); } else if (e.key.toLowerCase() === 'n') { S.set({ playing: false }); goTime(Date.now(), true); } else if (e.key === 'Escape' && S.tab === 'earth' && (S.bundle || S.loading)) void leave(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [stage, go]);
+  const photo = async () => { if (!stage) return; const p = await stage.snapshot(); if (p) { save(p, `meridian-${(b?.place.name ?? layer(ly).name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`); setSnap(true); setTimeout(() => setSnap(false), 1500); } };
+  const age = live.fc ? (Date.now() - live.fc.start) / 3600000 : 0;
+  return <div className={`app ${phone ? 'phone' : ''} ${tall ? 'tall' : 'short'} ${b ? 'in-air' : 'in-space'} tab-${tab} ${fail ? 'flat' : ''}`}><div className="stage" ref={box} role="application" aria-label={b ? 'View from the balloon. Arrow keys look around, Page Up and Page Down change height.' : 'The Earth. Arrow keys turn it, plus and minus zoom. Use the search to fly to a place.'} tabIndex={0} />{fail && <Flat />}<canvas className="ink" ref={ink} aria-hidden="true" /><div className="white" />
+    {!ready && <div className="wait" role="status"><div className="wm">Meridian</div><i /><p>Lighting the Sun</p></div>}{fail && <p className="fail" role="alert">{fail}</p>}
+    <header className="top"><button type="button" className="wm" onClick={() => go('earth')} aria-label="Meridian, back to the Earth">Meridian</button><nav aria-label="Main">{TABS.map(([m, n, i]) => <button key={m} type="button" aria-current={tab === m ? 'page' : undefined} onClick={() => go(m)}><Icon n={i} s={20} /><span>{n}</span></button>)}</nav><div className="tr">{stage && <Btn i={snap ? 'check' : 'camera'} label={snap ? 'Picture saved' : 'Save a picture'} onClick={() => void photo()} />}<Btn i="sliders" label="Settings and help" onClick={() => setDlg('set')} /><button type="button" className="mebtn" onClick={() => setDlg('me')} aria-label={`My passport. Rank: ${lv.name}`}><Ring /><span>{lv.name}</span></button></div></header>
+    <aside className="panel" ref={panel} aria-label={TABS.find((t) => t[0] === tab)![1]}>{phone && <button type="button" className="grab" aria-expanded={tall} aria-label={tall ? 'Lower the panel' : 'Raise the panel'} onClick={() => setTall(!tall)}><i /></button>}<div className="scroll">{tab === 'learn' ? <Learn open={lesson} setOpen={setLesson} /> : tab === 'play' ? <Play game={game} setGame={setGame} /> : b ? <PlacePanel /> : <EarthPanel />}</div></aside>
+    {b && <Lift />}{dial && b && <DialCard id={dial} onClose={() => setDial(null)} />}{loading && tab !== 'play' && <div className="load" role="status"><i />{loading}</div>}{error && tab !== 'earth' && <p className="load bad" role="alert">{error}</p>}
+    {!secret && !(tab === 'play') && <TimeBar key={gen} />}{!b && (fcBad ? <p className="stale">The forecast map did not load. <button type="button" onClick={getFc}>Try again</button></p> : age > 30 && <p className="stale">The forecast map is {Math.round(age / 24)} {Math.round(age / 24) === 1 ? 'day' : 'days'} old. Weather over a place is still live.</p>)}
+    {hov && !b && <div className="hov" style={{ left: Math.min(innerWidth - 200, hov.x + 14), top: hov.y + 12 }}>{hov.t}</div>}{b && !secret && <p className="attr">Land: Sentinel-2 cloudless by EOX. Weather: Open-Meteo</p>}
+    {dlg === 'me' && <Passport onClose={() => setDlg(null)} />}{dlg === 'set' && <Settings onClose={() => setDlg(null)} />}<Toasts /><span className="sr" aria-live="polite">{b && !secret ? `${b.place.name}. ${nowAt(b, time).t.toFixed(0)} degrees` : ''}</span></div>;
 }
