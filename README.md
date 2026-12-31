@@ -4,7 +4,9 @@
 
 ### The weather, from space to your window.
 
-**[Open Meridian in your browser](https://rajdipdhar2007.github.io/Meridian/)** &nbsp;·&nbsp; free, no account, no API key
+<a href="https://rajdipdhar2007.github.io/Meridian/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/button-still.webp"><img src="docs/art/button.webp" width="442" alt="Open Meridian. Free, opens in your browser"></picture></a>
+
+No account, no API key
 
 ![React 19](https://img.shields.io/badge/React_19-0D1B2E?style=for-the-badge&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript_6-24405F?style=for-the-badge&logo=typescript&logoColor=white)
