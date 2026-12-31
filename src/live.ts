@@ -11,11 +11,13 @@ export const taps: { fn: ((lat: number, lon: number) => boolean) | null } = { fn
 const wait = (ms: number) => new Promise((f) => setTimeout(f, ms));
 export const veil = async (v: boolean) => { document.documentElement.style.setProperty('--veil', v ? '1' : '0'); await wait(v ? 520 : 60); };
 let job = 0;
+/** On the globe the clock runs 60 times faster than real life, so the Earth can be seen to live. */
+export const FAST = 60; export const running = () => { const s = useStore.getState(); return s.fast && !s.playing && !s.bundle && s.tab === 'earth'; };
 export function goTime(ms: number, on = false) { const b = useStore.getState().bundle, t = b ? Math.max(b.time[0], Math.min(b.time[b.time.length - 1], ms)) : ms; useStore.getState().set({ time: t, live: on }); live.stage?.setTime(t); }
 export const setAlt = (m: number) => { live.stage?.setAlt(m); if (!live.stage) useStore.getState().set({ alt: m }); };
 /** Fly to a place: turn the globe, load its weather, drop through the clouds. A hidden trip keeps its name for later. */
 export async function fly(p: Place, o: { secret?: boolean; quiet?: boolean; time?: number } = {}): Promise<Bundle | null> {
-  const id = ++job, S = useStore.getState(), st = live.stage; S.set({ loading: o.secret ? 'Taking off' : p.name ? `Flying to ${p.name}` : 'Flying down', error: '', playing: false }); if (st?.mode === 'globe' && !o.secret) st.look(p.lat, p.lon, 1.4);
+  if (running()) goTime(Date.now(), true); const id = ++job, S = useStore.getState(), st = live.stage; S.set({ loading: o.secret ? 'Taking off' : p.name ? `Flying to ${p.name}` : 'Flying down', error: '', playing: false }); if (st?.mode === 'globe' && !o.secret) st.look(p.lat, p.lon, 1.4);
   try {
     const [b] = await Promise.all([weather(p), wait(st && !o.secret ? 900 : 0)]); if (id !== job) return null; let q = p; if (!p.cc && !o.secret) { q = { ...(await nameOf(p.lat, p.lon)), lat: p.lat, lon: p.lon, ...(p.name && !/^[-−\d]/.test(p.name) ? { name: p.name } : {}) }; if (id !== job) return null; }
     const B: Bundle = { ...b, place: q }, t = o.time ?? Math.max(b.time[0], Math.min(b.time[b.time.length - 1], S.time)); await veil(true); if (id !== job) { void veil(false); return null; } live.stage?.board(B, t, true); useStore.getState().set({ place: q, bundle: B, loading: '', alt: live.stage ? live.stage.alt * 1000 : b.ground + 800, time: t }); void veil(false);

@@ -90,5 +90,16 @@ if __name__ == '__main__':
         meta['clouds'] = f'{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}'
     except Exception as e:
         print('no satellite picture:', e)
+    try:  # orbits of the brightest satellites and the space stations, from CelesTrak
+        sats = {}
+        for group in ('stations', 'visual'):
+            l = [x.rstrip() for x in get(f'https://celestrak.org/NORAD/elements/gp.php?GROUP={group}&FORMAT=tle').decode().splitlines() if x.strip()]
+            for i in range(0, len(l) - 2, 3):
+                if l[i + 1].startswith('1 ') and l[i + 2].startswith('2 '):
+                    sats.setdefault(l[i + 1][2:7], l[i:i + 3])
+        if len(sats) > 20:
+            (OUT / 'sats.txt').write_text('\n'.join('\n'.join(v) for v in sats.values()) + '\n', newline='\n')
+    except Exception as e:
+        print('no satellites:', e)
     (OUT / 'meta.json').write_text(json.dumps(meta))
     print(sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'kB')

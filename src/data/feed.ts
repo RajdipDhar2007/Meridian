@@ -1,0 +1,24 @@
+/** What is remarkable on Earth at this moment, worked out from the live data the app already holds. */
+import type { Stage } from '../gl/stage';
+import type { Forecast } from './gfs';
+import type { Happening } from './events';
+import { nearest, type City } from './weather';
+import { altAz, km, sun } from '../sky/astro';
+import { speed, temp } from '../store';
+export interface Card { id: string; icon: string; color: string; tag: string; text: string; lat: number; lon: number; dist?: number; city?: City; station?: boolean; layer?: 'jet' | 'temp' | 'wind' | 'rain' | 'storm' }
+const ago = (ms: number) => { const m = Math.max(1, Math.round((Date.now() - ms) / 60000)); return m < 90 ? `${m} minutes ago` : m < 2160 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
+export const nearTo = (cs: City[], lat: number, lon: number) => { const c = nearest(cs, lat, lon)?.c; if (!c) return ''; const d = km([lat, lon], [c.lat, c.lon]); return d < 90 ? `over ${c.name}` : d < 700 ? `near ${c.name}` : `${(Math.round(d / 100) * 100).toLocaleString('en-GB')} km from ${c.name}, the nearest big city`; };
+/** `now` is the true time. Cards come mixed, so no two neighbours are of one kind. */
+export function feed(S: Stage, fc: Forecast | null, cs: City[], ev: Happening[], now: number): Card[] {
+  const o: Card[] = [], A = S.globe.alive, big = cs.filter((c) => c.rank <= 3 || c.capital), add = (c: Card | null | undefined | false) => { if (c) o.push(c); }; if (!big.length) return o;
+  const q = ev.filter((e) => e.kind === 'quake'), newest = q.slice().sort((a, b) => b.at - a.at)[0], top = q[0], quake = (e: Happening, big2: boolean): Card => ({ id: e.id, icon: 'quake', color: '#e79bff', tag: big2 ? 'Strongest this week' : 'Latest earthquake', text: `${e.note?.split(',')[0]}, ${e.name.replace('Earthquake, ', '')}, ${ago(e.at)}.`, lat: e.lat, lon: e.lon, dist: 2.1 });
+  if (A.station) add({ id: 'iss', icon: 'station', color: '#ffd23f', tag: 'Space station', text: `${Math.round(A.station.km)} km up, ${nearTo(big, A.station.lat, A.station.lon)}. It circles the Earth every 93 minutes.`, lat: A.station.lat, lon: A.station.lon, dist: 2.2, station: true });
+  add(newest && quake(newest, false));
+  if (A.cells.length) { const b = A.cells.reduce((p, c) => (c.w > p.w ? c : p)); add({ id: 'bolt', icon: 'storm', color: '#9fc4ff', tag: 'Thunderstorms', text: `Lightning is likely ${nearTo(big, b.lat, b.lon)}. About 45 flashes hit the Earth every second.`, lat: b.lat, lon: b.lon, dist: 2 }); }
+  const ris = big.filter((c) => { const a = altAz(sun(now), now, c.lat, c.lon).alt, b = altAz(sun(now + 600000), now + 600000, c.lat, c.lon).alt; return a > -2.5 && a < 1 && b > a; }).sort((a, b) => a.rank - b.rank)[0]; add(ris && { id: 'rise', icon: 'dawn', color: '#ffb35c', tag: 'Sunrise', text: `The Sun is coming up over ${ris.name}.`, lat: ris.lat, lon: ris.lon, dist: 2.3, city: ris });
+  const st = ev.filter((e) => e.kind === 'storm')[0]; add(st && { id: st.id, icon: 'storm', color: '#8fd0ff', tag: 'Tropical storm', text: `${st.name}. ${st.note ? `${st.note}.` : ''}`, lat: st.lat, lon: st.lon, dist: 1.9 });
+  if (fc?.have('a', fc.at(now).a)) { const t = big.map((c) => ({ c, v: fc.read('t', c.lat, c.lon, now) ?? 0 })).sort((a, b) => b.v - a.v), h = t[0], c = t[t.length - 1]; add({ id: 'hot', icon: 'temp', color: '#ff8a4a', tag: 'Hottest big city', text: `${h.c.name}, ${temp(h.v)} right now.`, lat: h.c.lat, lon: h.c.lon, dist: 2.1, city: h.c }); if (A.aurora) { let m = 0, at = 0; for (let i = 91 * 360 + 40 * 360; i < A.aurora.length; i++) if (A.aurora[i] > m && altAz(sun(now), now, Math.floor(i / 360) - 90, i % 360 - 180).alt < -8) { m = A.aurora[i]; at = i; } if (m > 12) { const la = Math.floor(at / 360) - 90, lo = at % 360 - 180; add({ id: 'aurora', icon: 'star', color: '#5ff0a0', tag: 'Northern lights', text: `${Math.round(m / 2.55)}% chance ${nearTo(cs, la, lo)}, says NOAA.`, lat: Math.min(la, 70), lon: lo, dist: 2.2 }); } } add({ id: 'cold', icon: 'snow', color: '#a8dcff', tag: 'Coldest big city', text: `${c.c.name}, ${temp(c.v)} right now.`, lat: c.c.lat, lon: c.c.lon, dist: 2.1, city: c.c }); }
+  const vo = ev.filter((e) => e.kind === 'volcano').sort((a, b) => b.at - a.at)[0]; add(vo && { id: vo.id, icon: 'volcano', color: '#ff7a4a', tag: 'Volcano', text: `${vo.name.replace(/ Volcano/, '')} is restless, NASA reports.`, lat: vo.lat, lon: vo.lon, dist: 1.9 });
+  if (fc?.have('b', fc.at(now).a)) { const w = big.map((c) => ({ c, v: Math.hypot(fc.read('u10', c.lat, c.lon, now) ?? 0, fc.read('v10', c.lat, c.lon, now) ?? 0) })).sort((a, b) => b.v - a.v)[0]; add({ id: 'wind', icon: 'wind', color: '#7be0c8', tag: 'Windiest big city', text: `${w.c.name}, ${speed(w.v)}.`, lat: w.c.lat, lon: w.c.lon, dist: 2.1, city: w.c }); }
+  add(top && top !== newest && quake(top, true)); return o;
+}
